@@ -18,4 +18,5 @@ export abstract class RedisServicePort {
   abstract setFailedLoginAttempt(email: string): Promise<void>;
   abstract getFailedLoginAttempt(email: string): Promise<number>;
   abstract clearFailedLoginAttempt(email: string): Promise<void>;
+  abstract saveMFATokenId(tokenId: string): Promise<string>;
 }

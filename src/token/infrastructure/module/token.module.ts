@@ -13,8 +13,8 @@ import {
 } from '../../application/port/config-service.port';
 import {
   GENERATE_JTI_PORT,
-  GenerateUUIDPort,
-} from '../../application/port/generate-uuid.port';
+  GenerateJTIPort,
+} from '../../application/port/generate-jti.port';
 import {
   JWT_SERVICE_PORT,
   JwtServicePort,
@@ -39,12 +39,13 @@ import { DeleteByTokenFamilyIdUseCase } from '../../application/use-case/delete-
 import { FindByRefreshTokenUseCase } from '../../application/use-case/find-by-refresh-token.use-case';
 import { FindByTokenFamilyIdUseCase } from '../../application/use-case/find-by-token-family-id.use-case';
 import { GenerateEmailVerificationTokenUseCase } from '../../application/use-case/generate-email-verification-token.use-case';
+import { GenerateMFATokenUseCase } from '../../application/use-case/generate-mfa-token.use-case';
 import { GenerateTokenUseCase } from '../../application/use-case/generate-token.use-case';
 import { RefreshTokenUseCase } from '../../application/use-case/refresh-token.use-case';
 import { RevokeTokenUseCase } from '../../application/use-case/revoke-token.use-case';
 import { TokenIntrospectUseCase } from '../../application/use-case/token-introspect.use-case';
 import { ConfigServiceAdapter } from '../adapter/config-service.adapter';
-import { GenerateUUIDAdapter } from '../adapter/generate-uuid.adapter';
+import { GenerateJTIAdapter } from '../adapter/generate-jti.adapter';
 import { JwtServiceAdapter } from '../adapter/jwt-service.adapter';
 import { RefreshTokenServiceAdapter } from '../adapter/refresh-token-service.adapter';
 import { TokenRepositoryAdapter } from '../adapter/token-repository.adapter';
@@ -83,7 +84,7 @@ import { VerifyTokenUseCase } from './../../application/use-case/verify-token.us
     },
     {
       provide: GENERATE_JTI_PORT,
-      useFactory: (): GenerateUUIDPort => new GenerateUUIDAdapter(),
+      useFactory: (): GenerateJTIPort => new GenerateJTIAdapter(),
     },
     {
       provide: REFRESH_TOKEN_SERVICE_PORT,
@@ -148,7 +149,7 @@ import { VerifyTokenUseCase } from './../../application/use-case/verify-token.us
         configServicePort: ConfigServicePort,
         jwtServicePort: JwtServicePort,
         generateTokensServicePort: RefreshTokenServicePort,
-        generateJtiPort: GenerateUUIDPort,
+        generateJtiPort: GenerateJTIPort,
         transactionPort: TransactionPort,
       ) =>
         new GenerateTokenUseCase(
@@ -169,13 +170,21 @@ import { VerifyTokenUseCase } from './../../application/use-case/verify-token.us
       ],
     },
     {
+      provide: GenerateMFATokenUseCase,
+      useFactory: (
+        jwtServicePort: JwtServicePort,
+        generateJTIPort: GenerateJTIPort,
+      ) => new GenerateMFATokenUseCase(jwtServicePort, generateJTIPort),
+      inject: [JWT_SERVICE_PORT, GENERATE_JTI_PORT],
+    },
+    {
       provide: RefreshTokenUseCase,
       useFactory: (
         tokenRepositoryPort: TokenRepositoryPort,
         configServicePort: ConfigServicePort,
         jwtServicePort: JwtServicePort,
         refreshTokenServicePort: RefreshTokenServicePort,
-        generateJtiPort: GenerateUUIDPort,
+        generateJtiPort: GenerateJTIPort,
         transactionPort: TransactionPort,
       ) =>
         new RefreshTokenUseCase(
@@ -211,6 +220,7 @@ import { VerifyTokenUseCase } from './../../application/use-case/verify-token.us
       provide: TokenService,
       useFactory: (
         generateTokenUseCase: GenerateTokenUseCase,
+        generateMFATokenUseCase: GenerateMFATokenUseCase,
         refreshTokenUseCase: RefreshTokenUseCase,
         revokeTokenUseCase: RevokeTokenUseCase,
         tokenIntrospectUseCase: TokenIntrospectUseCase,
@@ -222,6 +232,7 @@ import { VerifyTokenUseCase } from './../../application/use-case/verify-token.us
       ): TokenService =>
         new TokenServiceImpls(
           generateTokenUseCase,
+          generateMFATokenUseCase,
           refreshTokenUseCase,
           revokeTokenUseCase,
           tokenIntrospectUseCase,
@@ -233,6 +244,7 @@ import { VerifyTokenUseCase } from './../../application/use-case/verify-token.us
         ),
       inject: [
         GenerateTokenUseCase,
+        GenerateMFATokenUseCase,
         RefreshTokenUseCase,
         RevokeTokenUseCase,
         TokenIntrospectUseCase,

@@ -1,22 +1,38 @@
 {
   "version": "0.2",
-  "language": "en",
+  "language": "en, pt-BR",
+  "dictionaries": [
+    "pt-br"
+  ],
+  "ignorePaths": [
+    "dist",
+    "node_modules",
+    "coverage",
+    "*.lock"
+  ],
   // cspell disable to this word list
   "words": [
     "ativação",
+    "Bloqueio",
     "bullmq",
+    "conta",
+    "Desbloqueada",
+    "getdel",
     "Impls",
+    "ITOTP",
     "jwt",
     "loglevel",
+    "mfas",
     "nestjs",
     "Oauth",
+    "otpauth",
     "PKCE",
+    "qrcode",
+    "Qrcode",
     "Recuperação",
     "redis",
     "senha",
-    "typeorm",
-    "Bloqueio",
-    "conta",
-    "Desbloqueada"
+    "TOTP",
+    "typeorm"
   ]
 }
